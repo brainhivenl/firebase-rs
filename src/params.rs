@@ -27,10 +27,10 @@ impl Params {
         }
     }
 
-    pub fn add_param<T: Serialize>(&mut self, key: &str, value: &T) -> &mut Self {
+    pub fn add_param<T: Serialize>(&mut self, key: &str, value: T) -> &mut Self {
         self.uri
             .query_pairs_mut()
-            .append_pair(key, &serde_json::to_string(value).unwrap());
+            .append_pair(key, &serde_json::to_string(&value).unwrap());
         self
     }
 
@@ -42,27 +42,27 @@ impl Params {
         self
     }
 
-    pub fn limit_to_first(&mut self, count: &impl Serialize) -> &mut Params {
+    pub fn limit_to_first<T: Serialize>(&mut self, count: T) -> &mut Params {
         self.add_param(LIMIT_TO_FIRST, count)
     }
 
-    pub fn limit_to_last(&mut self, count: &impl Serialize) -> &mut Params {
+    pub fn limit_to_last<T: Serialize>(&mut self, count: T) -> &mut Params {
         self.add_param(LIMIT_TO_LAST, count)
     }
 
-    pub fn start_at(&mut self, index: &impl Serialize) -> &mut Params {
+    pub fn start_at<T: Serialize>(&mut self, index: T) -> &mut Params {
         self.add_param(START_AT, index)
     }
 
-    pub fn end_at(&mut self, index: &impl Serialize) -> &mut Params {
+    pub fn end_at<T: Serialize>(&mut self, index: T) -> &mut Params {
         self.add_param(END_AT, index)
     }
 
-    pub fn equal_to(&mut self, value: &impl Serialize) -> &mut Params {
+    pub fn equal_to<T: Serialize>(&mut self, value: T) -> &mut Params {
         self.add_param(EQUAL_TO, value)
     }
 
-    pub fn shallow(&mut self, flag: &impl Serialize) -> &mut Params {
+    pub fn shallow(&mut self, flag: bool) -> &mut Params {
         self.add_param(SHALLOW, flag)
     }
 

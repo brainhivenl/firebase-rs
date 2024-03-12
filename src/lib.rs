@@ -105,7 +105,7 @@ impl Firebase {
     ///        }).await;
     /// # }
     /// ```
-    pub fn with_realtime_events(&self) -> Option<ServerEvents> {
+    pub fn with_realtime_events(&self) -> Result<ServerEvents, eventsource_client::Error> {
         ServerEvents::new(self.uri.as_str())
     }
 
@@ -230,7 +230,7 @@ impl Firebase {
     where
         T: Serialize + Debug,
     {
-        let data = serde_json::to_value(&data).map_err(RequestError::SerializeError)?;
+        let data = serde_json::to_value(data).map_err(RequestError::SerializeError)?;
         self.request(Method::POST, Some(data)).await
     }
 
@@ -336,7 +336,7 @@ impl Firebase {
     where
         T: Serialize + Debug,
     {
-        let value = serde_json::to_value(&data).map_err(RequestError::SerializeError)?;
+        let value = serde_json::to_value(data).map_err(RequestError::SerializeError)?;
         self.request(Method::PATCH, Some(value)).await
     }
 }
