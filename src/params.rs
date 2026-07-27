@@ -3,6 +3,7 @@ use crate::constants::{
 };
 use crate::Firebase;
 use itertools::Itertools;
+use serde::Serialize;
 use std::collections::HashMap;
 use url::Url;
 
@@ -26,46 +27,47 @@ impl Params {
         }
     }
 
-    pub fn add_param<T>(&mut self, key: &str, value: T) -> &mut Self
-    where
-        T: ToString,
-    {
-        self.params.insert(key.to_string(), value.to_string());
-        self.set_params();
-
+    pub fn add_param<T: Serialize>(&mut self, key: &str, value: &T) -> &mut Self {
+        self.uri
+            .query_pairs_mut()
+            .append_pair(key, &serde_json::to_string(value).unwrap());
         self
     }
 
     pub fn order_by(&mut self, key: &str) -> &mut Params {
-        self.add_param(ORDER_BY, key)
+        self.uri
+            .query_pairs_mut()
+            .append_pair(ORDER_BY, &format!("\"{key}\""));
+
+        self
     }
 
-    pub fn limit_to_first(&mut self, count: u32) -> &mut Params {
+    pub fn limit_to_first(&mut self, count: &impl Serialize) -> &mut Params {
         self.add_param(LIMIT_TO_FIRST, count)
     }
 
-    pub fn limit_to_last(&mut self, count: u32) -> &mut Params {
+    pub fn limit_to_last(&mut self, count: &impl Serialize) -> &mut Params {
         self.add_param(LIMIT_TO_LAST, count)
     }
 
-    pub fn start_at(&mut self, index: u32) -> &mut Params {
+    pub fn start_at(&mut self, index: &impl Serialize) -> &mut Params {
         self.add_param(START_AT, index)
     }
 
-    pub fn end_at(&mut self, index: u32) -> &mut Params {
+    pub fn end_at(&mut self, index: &impl Serialize) -> &mut Params {
         self.add_param(END_AT, index)
     }
 
-    pub fn equal_to(&mut self, value: u32) -> &mut Params {
+    pub fn equal_to(&mut self, value: &impl Serialize) -> &mut Params {
         self.add_param(EQUAL_TO, value)
     }
 
-    pub fn shallow(&mut self, flag: bool) -> &mut Params {
+    pub fn shallow(&mut self, flag: &impl Serialize) -> &mut Params {
         self.add_param(SHALLOW, flag)
     }
 
     pub fn format(&mut self) -> &mut Params {
-        self.add_param(FORMAT, EXPORT)
+        self.add_param(FORMAT, &EXPORT.to_string())
     }
 
     pub fn finish(&self) -> Firebase {
