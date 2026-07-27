@@ -13,11 +13,11 @@ use crate::sse::ServerEvents;
 
 pub use errors::{RequestError, ServerEventError, UrlParseError};
 
-mod constants;
-mod errors;
-mod params;
-mod sse;
-mod utils;
+pub mod constants;
+pub mod errors;
+pub mod params;
+pub mod sse;
+pub mod utils;
 
 #[derive(Debug)]
 pub struct Firebase {
