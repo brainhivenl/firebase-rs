@@ -185,9 +185,9 @@ impl Firebase {
                 }
                 StatusCode::UNAUTHORIZED | StatusCode::FORBIDDEN => Err(RequestError::Unauthorized),
                 StatusCode::NOT_FOUND => Err(RequestError::NotFoundOrNullBody),
-                _ => Err(RequestError::NetworkError),
+                _ => Err(RequestError::InvalidStatus(response.status())),
             },
-            Err(_) => Err(RequestError::NetworkError),
+            Err(e) => Err(RequestError::NetworkError(e)),
         }
     }
 

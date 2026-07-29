@@ -32,7 +32,8 @@ pub type RequestResult<T> = Result<T, RequestError>;
 pub enum RequestError {
     NotJSON,
     NoUTF8,
-    NetworkError,
+    NetworkError(reqwest::Error),
+    InvalidStatus(reqwest::StatusCode),
     SerializeError(serde_json::Error),
     DeserializeError(serde_json::Error),
     NotFoundOrNullBody,
@@ -46,7 +47,8 @@ impl Display for RequestError {
         match self {
             RequestError::NotJSON => write!(f, "Invalid JSON"),
             RequestError::NoUTF8 => write!(f, "Utf8 error"),
-            RequestError::NetworkError => write!(f, "Network error"),
+            RequestError::NetworkError(e) => write!(f, "Network error: {}", e),
+            RequestError::InvalidStatus(status) => write!(f, "Invalid status code: {}", status),
             RequestError::SerializeError(e) => write!(f, "Failed to serialize request: {}", e),
             RequestError::DeserializeError(e) => write!(f, "Failed to deserialize response: {}", e),
             RequestError::NotFoundOrNullBody => write!(f, "Body is null or record is not found"),
